@@ -1,0 +1,237 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CMPS 260: Module 3 Programming Project</title>
+<style>* { font-family: monospace; }</style>
+<script>
+
+//--------------------------------------//
+// Linked List (Prototype-based version) //
+//--------------------------------------//
+console.log("Project");
+
+// LinkedList constructor
+function LinkedList() {
+  this.head = null;
+  this.length = 0;
+}
+
+// Node constructor
+function Node(element) {
+  this.element = element;
+  this.next = null;
+}
+
+// ------------------------------ //
+//      LinkedList Prototypes     //
+// ------------------------------ //
+
+// Append a new element to the end of the list
+LinkedList.prototype.append = function(element) {
+  var node = new Node(element);
+  var current;
+
+  if (this.head === null) { // If list is empty
+    this.head = node;
+  } else {
+    current = this.head;
+    while (current.next) { // Traverse to the last node
+      current = current.next;
+    }
+    current.next = node; // Append the new node
+  }
+
+  this.length++;
+};
+
+// Insert element at a specific position
+LinkedList.prototype.insert = function(position, element) {
+  if (position < 0 || position > this.length) return false;
+
+  var node = new Node(element),
+      current = this.head,
+      previous,
+      index = 0;
+
+  if (position === 0) {
+    node.next = current;
+    this.head = node;
+  } else {
+    while (index++ < position) {
+      previous = current;
+      current = current.next;
+    }
+    node.next = current;
+    previous.next = node;
+  }
+
+  this.length++;
+  return true;
+};
+
+// Remove element at a specific position
+LinkedList.prototype.removeAt = function(position) {
+  if (position < 0 || position >= this.length) return null;
+
+  var current = this.head,
+      previous,
+      index = 0;
+
+  if (position === 0) {
+    this.head = current.next;
+  } else {
+    while (index++ < position) {
+      previous = current;
+      current = current.next;
+    }
+    previous.next = current.next;
+  }
+
+  this.length--;
+  return current.element;
+};
+
+// Return the index of a specific element
+LinkedList.prototype.indexOf = function(element) {
+  var current = this.head,
+      index = 0;
+
+  while (current) {
+    if (current.element === element) return index;
+    current = current.next;
+    index++;
+  }
+
+  return -1;
+};
+
+// Check if the list is empty
+LinkedList.prototype.isEmpty = function() {
+  return this.length === 0;
+};
+
+// Return the number of elements in the list
+LinkedList.prototype.size = function() {
+  return this.length;
+};
+
+// Get the head node
+LinkedList.prototype.getHead = function() {
+  return this.head;
+};
+
+// Return the node at a specific position (not the element!)
+LinkedList.prototype.getNodeAt = function(position) {
+  if (position < 0 || position >= this.length) return null;
+
+  var current = this.head,
+      index = 0;
+
+  while (index < position) {
+    current = current.next;
+    index++;
+  }
+
+  return current; // Return the node itself
+};
+
+// Append an existing node (instead of creating a new one)
+LinkedList.prototype.appendNode = function(node) {
+  if (!node) return;
+
+  if (this.head === null) {
+    this.head = node;
+  } else {
+    var current = this.head;
+    while (current.next) {
+      current = current.next;
+    }
+    current.next = node;
+  }
+};
+
+// Convert the list to a string
+LinkedList.prototype.toString = function() {
+  var current = this.head;
+  var string = "List: ";
+  while (current) {
+    string += current.element.name + (current.next ? " -> " : "");
+    current = current.next;
+  }
+  return string;
+};
+
+// Print the list to the console
+LinkedList.prototype.print = function() {
+  console.log(this.toString());
+};
+
+// -------------------------- //
+//     Landmark Simulation    //
+// -------------------------- //
+
+// Landmark constructor
+function Landmark(name) {
+  this.name = name;
+  // Could include additional info (e.g., GPS, description)
+}
+
+// Create landmarks
+var a1 = new Landmark("A1");
+var a2 = new Landmark("A2");
+var a3 = new Landmark("A3");
+var a4 = new Landmark("A4");
+var b  = new Landmark("B");
+var c  = new Landmark("C");
+var d  = new Landmark("D");
+var e  = new Landmark("E");
+
+// Create linked lists for directions
+var list1 = new LinkedList();
+var list2 = new LinkedList();
+var list3 = new LinkedList();
+
+// 1. Store the landmarks for directions (1) in list1
+list1.append(a1);
+list1.append(b);
+list1.append(c);
+list1.append(d);
+list1.append(e);
+
+// 2. Store landmarks for directions (2): only A2 for now
+list2.append(a2);
+
+// 3 & 4. getNodeAt and appendNode methods are already implemented above.
+
+// Now share the B->C->D->E path between list1 and list2
+var tmpNode = list1.getNodeAt(1); // Node containing B
+list2.appendNode(tmpNode); // Append B and the shared chain to A2
+
+// Print both lists
+list1.print(); // Expected: List: A1 -> B -> C -> D -> E
+list2.print(); // Expected: List: A2 -> B -> C -> D -> E
+
+// 6. Directions (3): A3 -> A4 -> C -> D -> E
+list3.append(a3);
+list3.append(a4);
+var sharedNode = list1.getNodeAt(2); // Node containing C
+list3.appendNode(sharedNode);
+
+// Print list3
+list3.print(); // Expected: List: A3 -> A4 -> C -> D -> E
+
+// 7. Problem with size():
+console.log("Size of list1:", list1.size());
+console.log("Size of list2:", list2.size());
+console.log("Size of list3:", list3.size());
+console.log("Notice: The size() values may be incorrect since nodes are shared.");
+
+
+
+</script>
+</head>
+<body>
+  See console!
+</body>
+</html>
